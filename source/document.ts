@@ -3,6 +3,7 @@
 import {articleEpub} from './article.js';
 import {capturedFor, dispositionFileName} from './capture.js';
 import type {Upload} from './cloud.js';
+import {pageUrl} from './page-url.js';
 
 export class SendError extends Error {
 	constructor(message: string) {
@@ -105,15 +106,15 @@ async function snapshot(tabId: number): Promise<PageSnapshot | undefined> {
 		});
 		return result?.result;
 	} catch {
-		// Privileged pages (the PDF viewer, about:, the add-on store) refuse scripts.
+		// Privileged pages (the PDF viewer, Reader View, the add-on store) refuse scripts.
 		return undefined;
 	}
 }
 
 /** What to send for a tab. `name` overrides the document name. */
 export async function fromTab(tab: browser.tabs.Tab, name: string | undefined, images: boolean): Promise<Upload> {
-	const url = tab.url ?? '';
-	if (!/^https?:/.test(url)) {
+	const url = pageUrl(tab.url);
+	if (!url) {
 		throw new SendError('Only web pages (http or https) can be sent.');
 	}
 

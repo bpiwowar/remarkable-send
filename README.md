@@ -44,6 +44,7 @@ source/
                      (webRequest.filterResponseData), kept in IndexedDB
   document.ts        what to send for a tab or a link: captured bytes, the live
                      DOM (article), or a new download; type sniffing
+  page-url.ts        the web address of a tab (unwraps Reader View's about:reader)
   article.ts         Readability → cleaned XHTML, images fetched and embedded
   epub.ts            minimal EPUB 3 writer (fflate)
   cloud.ts           drives remarkable-annotations' cloud operations with fetch
@@ -107,6 +108,9 @@ section above, summary from the manifest, screenshots from a
 - Firefox only (`filterResponseData`).
 - `file://` documents and privileged pages (`about:`, addons.mozilla.org)
   cannot be sent.
+- From Reader View, the original page is downloaded again (extensions cannot
+  read Reader View itself): if a page needs scripts to show its text, send it
+  from the normal view.
 - Articles are what Readability extracts; pages that are not articles may give
   little.
 

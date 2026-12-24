@@ -10,6 +10,7 @@ Object.assign(globalThis, {DOMParser: window.DOMParser, XMLSerializer: window.XM
 const {articleEpub, pickSrcset} = await import('../source/article.js');
 const {dispositionFileName} = await import('../source/capture.js');
 const {sniff} = await import('../source/document.js');
+const {pageUrl} = await import('../source/page-url.js');
 
 // A 1×1 PNG.
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
@@ -95,4 +96,14 @@ test('Content-Disposition file names', () => {
 	assert.equal(dispositionFileName('attachment; filename="x.pdf"; filename*=UTF-8\'\'r%C3%A9sum%C3%A9.pdf'), 'résumé.pdf');
 	assert.equal(dispositionFileName('inline'), undefined);
 	assert.equal(dispositionFileName(undefined), undefined);
+});
+
+test('the page address of a tab', () => {
+	const page = 'https://news.example.org/a?x=1&y=caf%C3%A9#part';
+	assert.equal(pageUrl(page), page);
+	assert.equal(pageUrl(`about:reader?url=${encodeURIComponent(page)}`), page);
+	assert.equal(pageUrl(`about:reader?url=${encodeURIComponent('file:///tmp/a.html')}`), undefined);
+	assert.equal(pageUrl('about:reader?'), undefined);
+	assert.equal(pageUrl('about:config'), undefined);
+	assert.equal(pageUrl(undefined), undefined);
 });

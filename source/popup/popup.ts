@@ -1,4 +1,5 @@
 import {send} from '../messages.js';
+import {pageUrl} from '../page-url.js';
 import {getSettings} from '../settings.js';
 
 const $ = <T extends HTMLElement>(id: string) => document.querySelector<T>(`#${id}`)!;
@@ -35,7 +36,7 @@ async function main(): Promise<void> {
 	$('folder').textContent = `→ ${settings.folder || 'My files'}`;
 
 	const button = $<HTMLButtonElement>('send');
-	if (!tab?.id || !/^https?:/.test(tab.url ?? '')) {
+	if (!tab?.id || !pageUrl(tab.url)) {
 		button.disabled = true;
 		setStatus('Only web pages (http or https) can be sent.', 'error');
 		return;
